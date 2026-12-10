@@ -12,7 +12,7 @@
 [![Vercel](https://img.shields.io/badge/Deploy-Vercel_Container-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
 [![WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA-008f6b?style=flat-square)](https://www.w3.org/WAI/WCAG21/quickref/)
 
-[Live Demo](https://signal-desk-ten-omega.vercel.app/) · [Health Check](https://signal-desk-ten-omega.vercel.app/) · [Architecture](#architecture) · [Quick Start](#quick-start)
+[Live Demo](https://signal-desk-ten-omega.vercel.app/)· [Architecture](#architecture) · [Quick Start](#quick-start)
 
 </div>
 
