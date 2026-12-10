@@ -1,133 +1,197 @@
-# SignalDesk — Autonomous Indian Equity Research Desk
+<div align="center">
 
-**Find Signal. Cut Noise.**
+# SignalDesk — Signal in the Noise Desk
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![Groq](https://img.shields.io/badge/Groq-Multi--Model%20Council-F55036)](https://groq.com/)
-[![NSE India](https://img.shields.io/badge/Market-NSE%20India%20Live-00B386)](https://www.nseindia.com/)
-[![License](https://img.shields.io/badge/Mode-Education%20%26%20Paper%20Trading-F59E0B)](#disclaimer)
+**Find Signal. Cut Noise.**  
+*Autonomous multi-agent NSE equity research with a two-stage manipulation firewall, verbatim citation verification, and risk-capped ₹10L paper portfolios.*
 
-SignalDesk is a real-time, multi-agent equity research platform built for the Indian National Stock Exchange (NSE). It ingests live market prices, exchange filings, fundamental ratios, and financial news—screens every document through a two-stage manipulation firewall—runs a structured two-round adversarial debate across independent LLMs, verifies every factual claim verbatim against source passages, and constructs a risk-capped ₹10,00,000 paper portfolio in under 8 seconds.
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![Groq](https://img.shields.io/badge/LLM_Engine-Groq-F55036?style=flat-square)](https://groq.com/)
+[![Docker](https://img.shields.io/badge/Docker-Non--Root-2496ED?style=flat-square&logo=docker&logoColor=white)](https://www.docker.com/)
+[![Vercel](https://img.shields.io/badge/Deploy-Vercel_Container-000000?style=flat-square&logo=vercel&logoColor=white)](https://vercel.com/)
+[![WCAG 2.1 AA](https://img.shields.io/badge/Accessibility-WCAG_2.1_AA-008f6b?style=flat-square)](https://www.w3.org/WAI/WCAG21/quickref/)
+
+[Live Demo](https://signal-desk-ten-omega.vercel.app/) · [Health Check][(https://YOUR-VERCEL-URL.vercel.app](https://signal-desk-ten-omega.vercel.app/)/health- 200k) · [Architecture](#architecture) · [Quick Start](#quick-start)
+
+</div>
 
 ---
 
-## System Architecture
+## Overview
+
+**SignalDesk** is a full-stack AI equity research desk engineered for Indian **NSE** equities. Rather than relying on a single unverified LLM prompt, it fetches live market data, exchange filings, financial ratios, and news in parallel, filters adversarial noise before inference, debates each thesis across three distinct open-weight models on Groq, audits every claim verbatim against source passages, and constructs a risk-capped ₹10,00,000 paper portfolio.
+
+### Key Features
+
+- **Live NSE Market Pulse & Ingestion:** Streams NIFTY 50, SENSEX, BANK NIFTY, and top NSE stocks (`yfinance`), NSE corporate filings, Screener.in ratios, and Google News RSS concurrently with thread-safe TTL caching.
+- **Two-Stage Manipulation Firewall:** Strips invisible Unicode/BiDi obfuscation, neutralizes prompt injections (regex + Groq Llama Prompt Guard 2), enforces exact subdomain trust tiers (`Tier 1/2/3`), and quarantines unverified rumours or coordinated hype.
+- **Parallel 2-Round Multi-Model Debate:** Runs a **Bull Analyst**, **Bear Analyst**, and **Forensic & Macro Auditor** across balanced Groq model buckets (`openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`) for opening arguments and rebuttals, synthesized by a **Chief Judge**.
+- **Verbatim Citation & Hallucination Gate:** Chunks verified sources into addressable passages (`DOC-ID#P1..P4`) and deterministically strips any claim whose quote is not found verbatim in its cited passage.
+- **6-Month Rolling Walk-Forward Backtest:** Evaluates live 6-month rolling 4-week directional accuracy against NIFTY 50 alongside citation accuracy, hallucination block rate, and firewall telemetry.
+- **Risk-Capped ₹10L Paper Portfolio:** Enforces deterministic guardrails — **≤ 20% single stock**, **≤ 35% sector cap**, **≥ 15% cash buffer**, and **≤ 10% worst-case stress drawdown** across 4 macro shock scenarios.
+- **Live Market Shock Lab:** Inject breaking RBI macro shocks, fraud rumours, prompt-injection payloads, live article URLs (SSRF-protected), or `.pdf`/`.txt` corporate filings to inspect live thesis and portfolio deltas.
+- **Multilingual & Accessible UI:** Plain-language investor briefs in **English**, **हिन्दी**, and **ગુજરાતી** with Web Speech read-aloud, light/dark themes, and WCAG 2.1 AA keyboard navigation.
+
+---
+
+## Architecture
 
 ```mermaid
-flowchart LR
-    A[Live NSE Data<br/>yfinance · NSE API<br/>Screener.in · News RSS] --> B[2-Stage Quarantine Gate<br/>Prompt Firewall +<br/>Llama Prompt Guard 2 +<br/>Domain Trust Tiers]
-    S[Market Shock Lab<br/>News · URL · PDF · Attacks] --> B
-
-    B -->|Quarantined<br/>Rumours / Hype / Injections| Q[Threat Defense Log]
-    B -->|Verified Passages<br/>DOC-ID#P1..Pn| C[Round 1: Opening Theses<br/>Bull · Bear · Forensic/Macro]
-
-    C --> D[Round 2: Cross-Examination<br/>Direct Rebuttals]
-    D --> E[Deterministic Citation Gate<br/>Verbatim Substring Audit]
-    E -->|Blocked Claims| H[Hallucination Ledger]
-    E -->|Verified Claims| F[Chief Judge Synthesis<br/>Forecast + EN/HI/GU Brief]
-
-    F --> G[Deterministic Risk Engine<br/>₹10L Paper Portfolio +<br/>4-Scenario Stress Lab]
-    G --> UI[SignalDesk UI<br/>Light/Dark · Zoomable Panels · Voice]
+flowchart TD
+    A["Live NSE Quotes, Filings, Screener, RSS News + Optional Shock/PDF"] --> B["Two-Stage Manipulation Firewall (src/defense.py)"]
+    B -->|"Quarantined Rumours / Hype / Injections"| Q["Defense Audit Log"]
+    B -->|"Verified Passages (DOC#P1..P4)"| C["Parallel 2-Round Debate Council (src/debate_engine.py)"]
+    C --> C1["Bull Analyst (gpt-oss-20b)"]
+    C --> C2["Bear Analyst (qwen3.8-27b)"]
+    C --> C3["Forensic & Macro Auditor (gpt-oss-120b)"]
+    C1 & C2 & C3 --> D["Verbatim Citation Gate & Compliance Filter"]
+    D --> E["Chief Judge Synthesis (gpt-oss-120b)"]
+    E --> F["Deterministic ₹10L Paper Portfolio & Stress Tests (src/portfolio_engine.py)"]
+    F --> G["Accessible Web Dashboard (static/index.html + app.js)"]
 ```
 
 ---
 
-## Core Capabilities
+## Tech Stack
 
-* **Live Indian Market Pulse:** Parallel batch ingestion of live NSE indices (**NIFTY 50**, **SENSEX**, **BANK NIFTY**) and top NSE equities with 3-month relative performance curves, live betas, annualized volatility, and 6-month rolling walk-forward backtests.
-* **2-Stage Manipulation Defense:** Screens every external feed, URL, and PDF upload before any LLM sees it—neutralizing hidden prompt injections (Unicode obfuscation, XML/system overrides, ML classification via `llama-prompt-guard-2-22m`) and quarantining uncorroborated Tier-3 rumours and coordinated pump-and-dump hype.
-* **Two-Round Adversarial Debate:** Three specialized analysts (Bull, Bear, Forensic & Macro Auditor) generate cited opening theses in parallel, directly cross-examine each other's weakest assumptions in Round 2, and submit only verified evidence to the Chief Judge.
-* **Deterministic Passage-Level Grounding:** Every claim must cite an exact passage ID (`DOC-ID#P1`) and verbatim quote. A deterministic Python verification gate strips ungrounded claims before final synthesis and highlights verified quotes in an interactive Source Passage Inspector.
-* **Retail-Ready Multilingual Brief + Voice:** Translates institutional verdicts into jargon-free **English**, **Hindi (`हिन्दी`)**, and **Gujarati (`ગુજરાતી`)** summaries with built-in browser voice narration, calibrated 4-week directional probabilities, invalidation triggers, and unresolved analyst dissent.
-* **Deterministic ₹10,00,000 Paper Portfolio & Stress Lab:** Pure Python allocation engine using live 3-month NSE betas—strictly enforcing a **20% single-stock cap**, **35% sector cap**, and **10% drawdown guardrail** across four stress scenarios (NIFTY -10%, RBI +50 bps hike, Sector -15%, and Global Risk-Off).
-* **Live Market Shock Lab:** Inject breaking macro shocks (e.g., surprise RBI rate hike), fake fraud rumours, poisoned filings, live article URLs, or uploaded PDFs to observe real-time probability shifts, weight adjustments, and quarantine logs.
-* **Clean Brokerage-Grade UI:** Light-mode default with instant Dark Mode toggle, lightweight static candlestick backdrop, progressive disclosure (`00 Market` unlocks full scrollable sections `01`–`06` upon analysis), and expandable zoom-in (`⤢`) panels.
-
----
-
-## Multi-Model Council & Performance Design
-
-All LLM calls use strict JSON Schema decoding and parallel thread orchestration to complete cold runs in **~5–7 seconds** and cached Market Shock re-runs in **~4 seconds** while staying comfortably within Groq free-tier TPM limits.
-
-| Role | Model | Responsibility |
-| :--- | :--- | :--- |
-| **Prompt Firewall (Stage 2)** | `meta-llama/llama-prompt-guard-2-22m` | Sub-100ms ML prompt-injection detection on external inputs |
-| **Bull Analyst** | `openai/gpt-oss-20b` | Evidence-backed upside thesis & Round 2 rebuttal (strict JSON schema) |
-| **Bear Analyst** | `qwen/qwen3.8-27b` | Independent downside valuation, volatility & macro risk audit |
-| **Forensic & Macro Auditor** | `openai/gpt-oss-120b` / `20b` | Filing scrutiny, RBI/macro regime analysis & sentiment audit |
-| **Chief Judge** | `openai/gpt-oss-120b` | Final calibrated 4-week verdict, dissent synthesis & EN/HI/GU briefs |
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend** | Python 3.11, FastAPI, Uvicorn |
+| **AI & Guardrails** | Groq API (`openai/gpt-oss-20b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-120b`, `meta-llama/llama-prompt-guard-2-22m`) |
+| **Market & Filing Data** | `yfinance`, `pandas`, `numpy`, `requests`, `beautifulsoup4`, `feedparser`, `pypdf` |
+| **Frontend** | Semantic HTML5, Tailwind CSS, Chart.js, modular vanilla JavaScript |
+| **Container & Deploy** | Hardened non-root Docker (`appuser`), Docker Compose, Vercel Container Runtime |
 
 ---
 
-## Quickstart
+## Repository Structure
 
-### 1. Prerequisites
-* Python 3.10+
-* A free API key from [Groq Console](https://console.groq.com/keys)
+```text
+signal-in-the-noise-desk/
+├── server.py               # FastAPI app, security headers middleware, routes & /static mount
+├── src/
+│   ├── __init__.py
+│   ├── config.py           # Centralized constants, structured logging & thread-safe TTLCache
+│   ├── data_engine.py      # Parallel NSE quotes, corporate filings, Screener ratios & 6M backtest
+│   ├── defense.py          # Manipulation firewall, SSRF validator, citation gate & compliance filter
+│   ├── debate_engine.py    # 2-round multi-model Groq debate council & Chief Judge synthesis
+│   └── portfolio_engine.py # Risk-capped ₹10L paper portfolio allocator & macro stress tester
+├── static/
+│   ├── index.html          # Semantic HTML5 layout with ARIA landmarks & skip-to-content link
+│   ├── styles.css          # Theme tokens, high-contrast focus rings & reduced-motion support
+│   └── app.js              # Event-delegated controller, focus-trapped zoom modal & Chart.js
+├── Dockerfile              # Non-root Python 3.11 slim image (port 8080 + /health check)
+├── docker-compose.yml      # Local container orchestration (localhost:8000 -> container:8080)
+├── .dockerignore           # Excludes secrets, caches & local environments from image builds
+├── vercel.json             # Locks Vercel deployment to the Container runtime
+├── requirements.txt        # Lean production Python dependencies
+├── .env.example            # Environment variable template
+└── README.md
+```
 
-### 2. Installation
+---
+
+## Quick Start
+
+### 1. Clone & Configure Environment
 
 ```bash
 git clone [https://github.com/](https://github.com/)<your-username>/signal-in-the-noise-desk.git
 cd signal-in-the-noise-desk
+cp .env.example .env
+```
 
+Edit `.env` and add your Groq API key:
+
+```env
+GROQ_API_KEY=gsk_your_groq_api_key_here
+BULL_MODEL=openai/gpt-oss-20b
+BEAR_MODEL=qwen/qwen3.8-27b
+MACRO_MODEL=openai/gpt-oss-120b
+JUDGE_MODEL=openai/gpt-oss-120b
+GUARD_MODEL=meta-llama/llama-prompt-guard-2-22m
+PORT=8080
+```
+
+### 2. Run Locally (Python 3.11)
+
+```bash
 python -m venv venv
 # Windows:
 venv\Scripts\activate
 # macOS / Linux:
-source venv/bin/activate
+# source venv/bin/activate
 
-python -m pip install -r requirements.txt
-```
-
-### 3. Environment Configuration
-
-Create a `.env` file in the project root:
-
-```env
-GROQ_API_KEY=gsk_your_actual_groq_api_key_here
-```
-
-### 4. Run the Desk
-
-```bash
+pip install -r requirements.txt
 python server.py
 ```
 
-Open **`http://localhost:8000`** in your browser.
+Open **`http://localhost:8000`** (or **`http://localhost:8080`** when `PORT=8080` is set in `.env`).
 
----
-
-## End-to-End Verification
-
-With `python server.py` running in one terminal, execute the live audit suite in a second terminal to verify live NSE pricing, multi-model disagreement, independent verbatim quote matching, portfolio cap compliance, and all three adversarial Market Shock defenses:
+### 3. Run with Docker Compose
 
 ```bash
-python test_live_verify.py
+docker compose up --build
 ```
+
+The container runs as non-root user `appuser` on internal port `8080`, mapped to **`http://localhost:8000`**. Verify health at **`http://localhost:8000/health`**.
 
 ---
 
-## Project Structure
+## Deploying to Vercel (Docker + GitHub)
 
-```text
-signal-in-the-noise-desk/
-├── server.py               # FastAPI server, async thread offloading, caching & API routes
-├── requirements.txt        # Python dependencies
-├── test_live_verify.py     # End-to-end live data, debate, citation & shock audit suite
-├── .env                    # API credentials (not committed)
-├── src/
-│   ├── data_engine.py      # Batched yfinance NSE quotes, NSE filings, Screener & News RSS
-│   ├── defense.py          # Prompt-injection firewall, Prompt Guard 2 & citation verifier
-│   ├── debate_engine.py    # Parallel 2-round multi-model council & Chief Judge synthesis
-│   └── portfolio_engine.py # Deterministic ₹10L allocator, risk caps & 4-scenario stress lab
-└── static/
-    └── index.html          # Lightweight Tailwind + Chart.js UI (Light/Dark, Zoom, Voice)
-```
+This repository is pre-configured for Vercel's container runtime via `vercel.json` (`{"framework": "container"}`) and the root `Dockerfile`.
+
+1. Import this GitHub repository in **Vercel Dashboard**.
+2. Go to **Settings → Environment Variables** and add:
+   - `GROQ_API_KEY` = `gsk_...`
+   - `PORT` = `8080`
+3. Deploy from your default branch and verify `/health` returns:
+   ```json
+   {"status": "ok", "service": "signaldesk", "groq_configured": true}
+   ```
+
+> [!NOTE]
+> Setting `PORT=8080` in Vercel ensures HTTP traffic routes cleanly to the non-root `appuser` container without requiring privileged port `80`.
 
 ---
 
-## Disclaimer
+## API Reference
 
-SignalDesk is built strictly for **educational research and simulated paper-trading workflows**. It is **not** SEBI-registered investment advice, does not execute real orders, and makes no guarantee of financial performance. All backtest figures reflect deterministic historical momentum proxies rather than live trading results.
+| Method | Endpoint | Description |
+| :--- | :--- | :--- |
+| `GET` | `/` | Serves the SignalDesk web interface (`static/index.html`). |
+| `GET` | `/health` | Container liveness and Groq configuration health check. |
+| `GET` | `/api/market-pulse` | Returns 60-second cached live quotes for Indian indices and 8 NSE stocks. |
+| `POST` | `/api/analyze` | Accepts multipart form data (`ticker`, `use_prompt_guard`, `shock_text`, `shock_domain`, `shock_url`, `shock_corroborated`, optional `filing_file`) and returns the full research, audit, debate, and portfolio payload. |
+
+---
+
+## Security & Accessibility
+
+<details>
+<summary><strong>Security Hardening</strong></summary>
+
+- Strict NSE/BSE ticker regex validation and `.pdf`/`.txt` upload type + 2 MB size caps.
+- SSRF validator blocking private, loopback, link-local, metadata (`169.254.169.254`), non-global IPs, and embedded URL credentials.
+- Exact subdomain trust matching preventing lookalike domain spoofing.
+- Security response headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`).
+- Non-root Docker execution (`appuser`) with built-in `/health` `HEALTHCHECK`.
+
+</details>
+
+<details>
+<summary><strong>Accessibility (WCAG 2.1 AA)</strong></summary>
+
+- Decoupled HTML, CSS, and JS with zero inline event handlers.
+- Skip-to-content navigation link, semantic landmarks, and `<th scope="col">` data tables.
+- Focus-trapped modal zoom view with `Escape` close and focus restoration.
+- Screen-reader `aria-live` status announcements, `role="progressbar"` metrics, `aria-pressed` toggles, high-contrast focus outlines, and `prefers-reduced-motion` support.
+
+</details>
+
+---
+
+> [!CAUTION]
+> **Educational Disclaimer:** SignalDesk is built strictly for educational equity research and simulated ₹10,00,000 paper trading. All forecasts, scores, and allocations are generated for research demonstration only and do **not** constitute SEBI-registered investment advice.
